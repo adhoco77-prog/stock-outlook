@@ -11,5 +11,6 @@ services:
         value: "22"
       - key: HOST
         value: "0.0.0.0"
+      # Render chain: visitor, Cloudflare, Render internal -> visitor is 3rd from the end (checked 2026-12-12).
       - key: TRUST_PROXY
-        value: "1"
+        value: "3"

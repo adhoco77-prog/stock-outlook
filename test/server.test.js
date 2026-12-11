@@ -111,3 +111,12 @@ test('parseNaverNews maps Naver main news to headline items with KST time and ar
     },
   ]);
 });
+
+test('clientIp with TRUST_PROXY=3 picks the visitor on Render (visitor, Cloudflare, Render internal), ignoring spoofed entries', () => {
+  const { clientIp } = require('../server.js');
+  process.env.TRUST_PROXY = '3';
+  const req = (xff) => ({ headers: { 'x-forwarded-for': xff }, socket: { remoteAddress: '127.0.0.1' } });
+  assert.strictEqual(clientIp(req('203.0.113.7, 162.159.98.174, 10.192.97.13')), '203.0.113.7');
+  assert.strictEqual(clientIp(req('6.6.6.6,203.0.113.7, 162.158.193.94, 10.193.32.5')), '203.0.113.7');
+  delete process.env.TRUST_PROXY;
+});

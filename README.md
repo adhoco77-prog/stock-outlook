@@ -18,7 +18,7 @@ Windows에서는 `start.bat`을 더블클릭하면 서버 실행과 함께 브�
 
 포트 변경: PowerShell `$env:PORT=4000; npm start` / bash `PORT=4000 npm start`
 로컬 전용으로 열기: `HOST=127.0.0.1` (기본값 `0.0.0.0`은 같은 네트워크의 다른 기기에서도 접속 가능)
-프록시(Render 등) 뒤에서 실행할 때는 `TRUST_PROXY=<앞단 프록시 수>`(Render는 1)로 실제 방문자 IP 기준 요청 제한을 적용합니다. 방문자가 보낸 `X-Forwarded-For` 앞부분은 무시합니다 (`render.yaml`에 설정됨).
+프록시(Render 등) 뒤에서 실행할 때는 `TRUST_PROXY=<앞단 프록시 수>`(Render는 Cloudflare·내부 프록시를 거쳐 3)로 실제 방문자 IP 기준 요청 제한을 적용합니다. 방문자가 보낸 `X-Forwarded-For` 앞부분은 무시합니다 (`render.yaml`에 설정됨).
 
 ## 구조
 

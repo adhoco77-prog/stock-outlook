@@ -701,6 +701,7 @@ function serveStatic(req, res, pathname) {
   });
 }
 
+let ipDebugLeft = 10;
 const TOO_MANY = '요청이 너무 많습니다. 잠시 후 다시 시도해주세요.';
 
 const server = http.createServer(async (req, res) => {
@@ -719,6 +720,12 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // TEMP diagnostic (remove after checking Render's proxy headers): log IP headers of the first 10 API calls.
+  if (ipDebugLeft > 0) {
+    ipDebugLeft -= 1;
+    const h = req.headers;
+    console.log('[ip-debug]', JSON.stringify({ xff: h['x-forwarded-for'], cf: h['cf-connecting-ip'], tci: h['true-client-ip'], xri: h['x-real-ip'], remote: req.socket?.remoteAddress, picked: clientIp(req) }));
+  }
   if (rateLimited(clientIp(req))) {
     res.setHeader('Retry-After', '60');
     sendJson(res, 429, { error: TOO_MANY });

@@ -1,0 +1,6 @@
+node_modules/
+.claude/
+.superpowers/
+_backup-*/
+*.log
+.env

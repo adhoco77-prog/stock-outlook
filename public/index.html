@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K-US Market Pulse · 한·미 증시와 투자 원칙 노트</title>
+  <meta name="description" content="한·미 증시를 차분하게 확인하고, 버핏·멍거 등 투자 구루의 원칙으로 마음을 다잡는 투자 노트. 포기하지 말고 다시 도전합시다." />
+  <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#16181c" media="(prefers-color-scheme: dark)" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="K-US Market Pulse · 한·미 증시와 투자 원칙 노트" />
+  <meta property="og:description" content="시장은 한 줄로 확인하고, 구루의 원칙으로 마음을 다잡는 투자 노트." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="K-US Market Pulse 처음으로">
+        <img class="brand-mark" src="/favicon.svg" alt="" width="28" height="28" />
+        <span>
+          <span class="brand-name">K-US Market Pulse</span>
+          <span class="brand-sub">한·미 증시와 투자 원칙 노트</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a href="#market">시장</a>
+        <a href="#stocks">종목</a>
+        <a href="#principles">원칙</a>
+        <a href="#stories" id="storiesNavLink" hidden>경험담</a>
+      </nav>
+      <div class="status" id="connectionStatus">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">시세 불러오는 중</span>
+        <span class="status-time" id="lastUpdated"></span>
+        <button class="icon-btn" id="manualRefreshBtn" type="button" aria-label="시세 새로고침">↻</button>
+      </div>
+    </div>
+    <div class="ticker-strip" id="tickerStrip" aria-label="주요 지수 요약">
+      <div class="container ticker-inner" id="tickerInner">
+        <span class="muted">시세 불러오는 중…</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container" id="top">
+      <!-- 오늘의 원칙 -->
+      <section class="today-principle" aria-labelledby="todayLabel">
+        <p class="eyebrow" id="todayLabel">오늘의 원칙</p>
+        <blockquote>
+          <p id="todayQuote"></p>
+          <footer>
+            <cite id="todayGuru"></cite>
+            <span class="today-source" id="todaySource"></span>
+          </footer>
+        </blockquote>
+        <p class="today-note" id="todayNote"></p>
+        <div class="today-actions">
+          <button class="btn" type="button" id="nextPrincipleBtn">다른 원칙 보기</button>
+          <span class="muted" id="principleCount"></span>
+        </div>
+      </section>
+
+      <!-- 시장 -->
+      <section id="market" class="section" aria-labelledby="marketTitle">
+        <div class="section-head">
+          <div>
+            <h2 id="marketTitle">시장</h2>
+            <p class="muted">한국·미국 주요 지수와 지표. 시세는 지연되거나 누락될 수 있습니다.</p>
+          </div>
+          <div class="session-badges">
+            <span class="badge" id="krSessionBadge">KRX 확인 중</span>
+            <span class="badge" id="usSessionBadge">미국 확인 중</span>
+          </div>
+        </div>
+
+        <div class="market-cards" id="marketCardsGrid"></div>
+
+        <div class="market-split">
+          <div class="card chart-card">
+            <div class="card-head">
+              <div>
+                <h3>지수 상대 수익률</h3>
+                <p class="muted">기간 시작점을 0%로 맞춘 비교</p>
+              </div>
+              <div class="seg" id="chartRangeGroup" role="group" aria-label="차트 기간">
+                <button type="button" data-range="1d">1일</button>
+                <button type="button" data-range="5d">1주</button>
+                <button type="button" data-range="1mo" class="active" aria-pressed="true">1개월</button>
+                <button type="button" data-range="3mo">3개월</button>
+              </div>
+            </div>
+            <canvas id="comparisonChart" height="240" role="img" aria-label="KOSPI, S&P 500, NASDAQ 상대 수익률 차트"></canvas>
+            <div class="chart-legend" id="comparisonLegend"></div>
+            <p class="stale-note" id="chartStaleNote" hidden>일부 지수는 기준값 · 실시간 아님</p>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>시장 온도</h3>
+                <p class="muted">VIX와 S&P 500 등락으로 이 사이트가 자체 계산한 참고 점수</p>
+              </div>
+            </div>
+            <div class="gauge">
+              <div class="gauge-bar"><span class="gauge-pointer" id="sentimentPointer"></span></div>
+              <div class="gauge-labels"><span>공포</span><span>중립</span><span>탐욕</span></div>
+              <p class="gauge-reading"><strong id="sentimentScore">-</strong> <span id="sentimentLabel"></span></p>
+              <p class="stale-note" id="gaugeStaleNote" hidden>기준값으로 계산 · 실시간 아님</p>
+            </div>
+            <ul class="macro-list" id="macroIndicators"></ul>
+          </div>
+        </div>
+
+        <div class="card news-card">
+          <div class="card-head">
+            <div>
+              <h3>증권 주요 뉴스</h3>
+              <p class="muted">네이버 증권 주요 뉴스 제목을 그대로 보여줍니다. 이 사이트의 의견이 아닙니다.</p>
+            </div>
+            <button class="btn btn-quiet" type="button" id="refreshNewsBtn">새로고침</button>
+          </div>
+          <div class="news-list" id="liveNewsFeed"><p class="muted">불러오는 중…</p></div>
+        </div>
+      </section>
+
+      <!-- 종목 -->
+      <section id="stocks" class="section" aria-labelledby="stocksTitle">
+        <div class="section-head">
+          <div>
+            <h2 id="stocksTitle">종목</h2>
+            <p class="muted">종목명(삼성전자, 엔비디아)이나 티커(AAPL, 005930)로 찾아보세요.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <form id="stockSearchForm" class="search-form" role="search">
+            <label class="visually-hidden" for="stockQueryInput">종목 검색</label>
+            <input type="search" id="stockQueryInput" placeholder="예: 삼성전자, 현대차, NVDA, QQQ" autocomplete="off" />
+            <button type="submit" class="btn btn-primary">조회</button>
+          </form>
+          <div class="chips" aria-label="자주 찾는 종목">
+            <button class="chip" type="button" data-query="삼성전자">삼성전자</button>
+            <button class="chip" type="button" data-query="SK하이닉스">SK하이닉스</button>
+            <button class="chip" type="button" data-query="현대차">현대차</button>
+            <button class="chip" type="button" data-query="NVDA">NVDA</button>
+            <button class="chip" type="button" data-query="AAPL">AAPL</button>
+            <button class="chip" type="button" data-query="SPY">SPY</button>
+            <button class="chip" type="button" data-query="QQQ">QQQ</button>
+          </div>
+          <div id="stockDetailCard" class="stock-detail" aria-live="polite" hidden></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>내 종목</h3>
+              <p class="muted">이 브라우저에만 저장되며 서버로 보내지 않습니다.</p>
+            </div>
+            <div class="portfolio-summary" id="portfolioSummary"></div>
+          </div>
+          <div class="table-scroll">
+            <table class="holdings-table">
+              <thead>
+                <tr>
+                  <th scope="col">종목</th>
+                  <th scope="col" class="num">현재가</th>
+                  <th scope="col" class="num">오늘</th>
+                  <th scope="col" class="num">수량</th>
+                  <th scope="col" class="num">평균단가</th>
+                  <th scope="col" class="num">평가손익</th>
+                  <th scope="col"><span class="visually-hidden">관리</span></th>
+                </tr>
+              </thead>
+              <tbody id="holdingsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 원칙 -->
+      <section id="principles" class="section" aria-labelledby="principlesTitle">
+        <div class="section-head">
+          <div>
+            <h2 id="principlesTitle">투자 구루의 원칙</h2>
+            <p class="muted">결과가 나쁜 날에도 포기하지 않도록. 다시 도전하기 위해 곁에 두는 문장들.</p>
+          </div>
+        </div>
+
+        <div class="guru-grid" id="guruGrid"></div>
+
+        <div class="principles-split">
+          <div class="card">
+            <h3>움직이기 전에 점검하기</h3>
+            <p class="muted">충동이 아니라 계획으로 움직이는지 확인해 보세요.</p>
+            <div class="checklist" id="investorChecklist"></div>
+            <p class="checklist-result" id="checklistResult" aria-live="polite"></p>
+          </div>
+          <div class="regimes" id="mindsetRegimes"></div>
+        </div>
+      </section>
+
+      <!-- 경험담 (stories가 있을 때만 표시) -->
+      <section id="stories" class="section" aria-labelledby="storiesTitle" hidden>
+        <div class="section-head">
+          <div>
+            <h2 id="storiesTitle">나의 경험담</h2>
+            <p class="muted">직접 겪은 실수와 그 뒤에 배운 것들.</p>
+          </div>
+        </div>
+        <div class="stories" id="storiesList"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>이 사이트는 투자 권유가 아닙니다.</strong> 정보 제공과 개인적인 기록을 위한 공간이며, 모든 투자 판단과 그 결과의 책임은 투자자 본인에게 있습니다.</p>
+      <p class="muted">국내 지수·종목·원/달러 환율(하나은행 고시)·뉴스: 네이버 증권 · 해외 지수·지표: Yahoo Finance · 시세는 지연·누락될 수 있습니다 · 인용문은 한국어 의역이며 출처를 함께 적었습니다.</p>
+    </div>
+  </footer>
+
+  <script src="/data.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

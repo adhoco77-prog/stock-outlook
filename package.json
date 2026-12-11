@@ -1,0 +1,17 @@
+{
+  "name": "stock-outlook",
+  "version": "2.0.0",
+  "description": "K-US Market Pulse - 한·미 증시와 투자 원칙 노트 (외부 의존성 없음)",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "check:prices": "node scripts/check-prices.js",
+    "check": "node --check server.js && node --check public/app.js && node --check public/data.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
